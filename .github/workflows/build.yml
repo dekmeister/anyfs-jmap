@@ -52,6 +52,18 @@ jobs:
         working-directory: anyfs-jmap
         run: dotnet test anyfs-jmap.slnx -c Release --no-build
 
+      # Building AnyFS.App (for the checker) embeds Firefox's driver and fails on CI without it. Only linux-x64 is needed.
+      - name: Cache geckodriver
+        uses: actions/cache@v4
+        with:
+          path: AnyFS/tools/geckodriver
+          key: geckodriver-${{ runner.os }}-${{ hashFiles('AnyFS/scripts/geckodriver.json') }}
+
+      - name: Fetch geckodriver
+        working-directory: AnyFS
+        shell: pwsh
+        run: ./scripts/fetch-geckodriver.ps1 -Rid linux-x64
+
       - name: Check the plugin with AnyFS's own checker
         working-directory: AnyFS
         run: dotnet run --project src/AnyFS.App -- plugin check ../anyfs-jmap/src/AnyFS.Sources.Jmap/bin/Release/net10.0/AnyFS.Sources.Jmap.dll

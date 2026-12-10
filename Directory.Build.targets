@@ -1,0 +1,7 @@
+<Project>
+  <!-- AnyFS.Sdk is not on NuGet yet: the projects build against an AnyFS checkout (README.md, "Build, test, install") -->
+  <Target Name="CheckAnyFSRoot" BeforeTargets="CollectPackageReferences;ResolveProjectReferences;Restore;_GenerateRestoreGraphProjectEntry">
+    <Error Condition="!Exists('$(AnyFSDir)src/AnyFS.Sdk/AnyFS.Sdk.csproj')"
+           Text="No AnyFS checkout at '$(AnyFSDir)'. Clone https://github.com/fiddyschmitt/AnyFS beside this repository, or pass -p:AnyFSRoot=/path/to/AnyFS/ (see README.md)." />
+  </Target>
+</Project>

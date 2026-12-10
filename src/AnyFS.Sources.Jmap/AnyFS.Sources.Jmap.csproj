@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>AnyFS.Sources.Jmap</AssemblyName>
+    <RootNamespace>AnyFS.Sources.Jmap</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <IsTrimmable>false</IsTrimmable>
+    <!-- a third-party plugin: the build copies its own dependencies beside it (it has none beyond the SDK) -->
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- the host's AnyFS.Sdk is the one that must load, so the build output carries no copy of it (docs/plugin-authoring.md) -->
+    <ProjectReference Include="$(AnyFSDir)src/AnyFS.Sdk/AnyFS.Sdk.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+    </ProjectReference>
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AnyFS.Sources.Jmap.Tests" />
+  </ItemGroup>
+</Project>

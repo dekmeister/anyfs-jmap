@@ -1,0 +1,58 @@
+{
+  "_note": "Hand-written in the shape of Fastmail's session resource (capability names, relative layout, an extra Fastmail capability). The account, names and limit values are invented; nothing here was taken from a real session.",
+  "capabilities": {
+    "urn:ietf:params:jmap:core": {
+      "maxSizeUpload": 250000000,
+      "maxConcurrentUpload": 10,
+      "maxSizeRequest": 10000000,
+      "maxConcurrentRequests": 4,
+      "maxCallsInRequest": 50,
+      "maxObjectsInGet": 4096,
+      "maxObjectsInSet": 4096,
+      "collationAlgorithms": ["i;ascii-numeric", "i;ascii-casemap", "i;octet"]
+    },
+    "urn:ietf:params:jmap:mail": {},
+    "urn:ietf:params:jmap:submission": {},
+    "urn:ietf:params:jmap:vacationresponse": {},
+    "urn:ietf:params:jmap:contacts": {},
+    "https://www.fastmail.com/dev/maskedemail": {}
+  },
+  "accounts": {
+    "u1234abcd": {
+      "name": "tester@example.com",
+      "isPersonal": true,
+      "isReadOnly": true,
+      "accountCapabilities": {
+        "urn:ietf:params:jmap:core": {},
+        "urn:ietf:params:jmap:mail": { "maxMailboxesPerEmail": 1000, "maxMailboxDepth": null, "maxSizeMailboxName": 490, "maxSizeAttachmentsPerEmail": 50000000, "emailQuerySortOptions": ["receivedAt", "from", "to", "subject", "size"], "mayCreateTopLevelMailbox": false }
+      }
+    },
+    "u5678efgh": {
+      "name": "team@example.com",
+      "isPersonal": false,
+      "isReadOnly": true,
+      "accountCapabilities": {
+        "urn:ietf:params:jmap:mail": {}
+      }
+    },
+    "u9999zzzz": {
+      "name": "contacts only",
+      "isPersonal": true,
+      "isReadOnly": true,
+      "accountCapabilities": {
+        "urn:ietf:params:jmap:contacts": {}
+      }
+    }
+  },
+  "primaryAccounts": {
+    "urn:ietf:params:jmap:core": "u1234abcd",
+    "urn:ietf:params:jmap:mail": "u1234abcd",
+    "urn:ietf:params:jmap:contacts": "u1234abcd"
+  },
+  "username": "tester@example.com",
+  "apiUrl": "https://api.fastmail.com/jmap/api/",
+  "downloadUrl": "https://www.fastmailusercontent.com/jmap/download/{accountId}/{blobId}/{name}?type={type}&u=u1234abcd",
+  "uploadUrl": "https://api.fastmail.com/jmap/upload/{accountId}/",
+  "eventSourceUrl": "https://api.fastmail.com/jmap/event/",
+  "state": "cyrus-0;p-1;vfs-0"
+}

@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AnyFS.Sources.Jmap/AnyFS.Sources.Jmap.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AnyFS.Sources.Jmap.Tests/AnyFS.Sources.Jmap.Tests.csproj" />
+  </Folder>
+</Solution>

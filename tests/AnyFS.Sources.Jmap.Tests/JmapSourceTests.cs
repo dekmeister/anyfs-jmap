@@ -694,6 +694,21 @@ public sealed class JmapPluginTests
     }
 
     [TestMethod]
+    [DataRow("mail.example.org", "https://mail.example.org/.well-known/jmap", true)]
+    [DataRow("http://localhost:8080", "http://localhost:8080/.well-known/jmap", true)]
+    [DataRow("https://user:pw@mail.example.org:8443/", "https://mail.example.org:8443/.well-known/jmap", true)]
+    [DataRow("https://mail.example.org:443/#top", "https://mail.example.org/.well-known/jmap", true)]
+    [DataRow("[fd00::5]:8443", "https://[fd00::5]:8443/.well-known/jmap", true)]
+    [DataRow("https://mail.example.org/?a=1", "https://mail.example.org/?a=1", false)]
+    [DataRow("https://mail.example.org/jmap/session#top", "https://mail.example.org/jmap/session", false)]
+    public void TheServerIsTidied(string given, string tidied, bool bareHost)
+    {
+        var (url, bare) = JmapSettings.Tidy(given);
+        Assert.AreEqual(tidied, url!.AbsoluteUri);
+        Assert.AreEqual(bareHost, bare);
+    }
+
+    [TestMethod]
     public async Task TestCountsAndWarnsOfAWritableToken()
     {
         var jmap = Sample.Server();

@@ -76,7 +76,8 @@ public sealed class JmapSettings
 
         if (uri.AbsolutePath is "" or "/" && uri.Query.Length == 0)
         {
-            return (new UriBuilder(uri.Scheme, uri.Host, uri.Port, "/.well-known/jmap").Uri, true);
+            // Not UriBuilder(scheme, host, port, path): the trimmed AnyFS host does not keep that constructor (MissingMethodException).
+            return (new UriBuilder(uri.Scheme, uri.Host, uri.Port) { Path = "/.well-known/jmap" }.Uri, true);
         }
 
         return (new UriBuilder(uri) { Fragment = "" }.Uri, false);

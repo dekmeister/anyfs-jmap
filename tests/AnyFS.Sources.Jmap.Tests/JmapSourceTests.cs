@@ -637,6 +637,19 @@ public sealed class JmapSessionTests
     }
 
     [TestMethod]
+    public void ADownloadHostTheSessionNamesGetsTheTokenOverHttpsOnly()
+    {
+        var session = new Uri("https://api.fastmail.test/jmap/session");
+        var download = new Uri("https://www.fastmailusercontent.test/jmap/download/a/b/c");
+        Assert.IsFalse(JmapClient.MaySendToken(download, session, allowOtherSite: false), "judged by the session's site it would not");
+        Assert.IsTrue(JmapClient.MaySendToken(download, JmapClient.DownloadOrigin(download, session), allowOtherSite: false));
+
+        var local = new Uri("http://192.168.1.5:8080/jmap/session");
+        var other = new Uri("http://192.168.1.6:8080/jmap/download/a/b/c");
+        Assert.IsFalse(JmapClient.MaySendToken(other, JmapClient.DownloadOrigin(other, local), allowOtherSite: false), "plain http stays on the session's host");
+    }
+
+    [TestMethod]
     public void AFastmailShapedSessionIsRead()
     {
         var json = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "fastmail-session.json"));

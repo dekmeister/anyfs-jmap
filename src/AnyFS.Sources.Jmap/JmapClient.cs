@@ -270,7 +270,7 @@ internal sealed class JmapClient : IDisposable
                 }
 
                 return request;
-            }, address, session.SessionUrl, allowOtherSite: false, _downloads, ct, headersOnly: true).ConfigureAwait(false);
+            }, address, DownloadOrigin(address, session.SessionUrl), allowOtherSite: false, _downloads, ct, headersOnly: true).ConfigureAwait(false);
             try
             {
                 if (await RetryAfterAsync(response, attempt, ct).ConfigureAwait(false))
@@ -419,6 +419,12 @@ internal sealed class JmapClient : IDisposable
             return response;
         }
     }
+
+    /// <summary>
+    /// The site a download's token is judged against. An https download host is the one the session itself names (Fastmail's is
+    /// another domain than its API's), so it is its own origin; plain http stays tied to the host the session was asked on.
+    /// </summary>
+    internal static Uri DownloadOrigin(Uri download, Uri sessionUrl) => download.Scheme == Uri.UriSchemeHttps ? download : sessionUrl;
 
     /// <summary>Whether the token may go to <paramref name="target"/>: https to the same site, or another where allowed; plain http only to the host first asked.</summary>
     internal static bool MaySendToken(Uri target, Uri origin, bool allowOtherSite)

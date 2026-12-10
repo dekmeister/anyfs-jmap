@@ -1,0 +1,91 @@
+name: build
+
+# Builds the plugin DLL against a pinned AnyFS release, runs the tests, and uploads the DLL as an artifact.
+# Pushing a tag like v0.1.0 also publishes a GitHub release with the DLL attached.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      anyfs_ref:
+        description: 'AnyFS tag or branch to build against (default: the pin below)'
+        required: false
+
+env:
+  # The AnyFS version the DLL is built against. The host refuses a plugin built against a newer SDK than its own,
+  # so bump this deliberately when you move to a newer AnyFS.
+  ANYFS_REF: v0.3.0
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Side by side, as the README expects: <workspace>/AnyFS and <workspace>/anyfs-jmap
+      - name: Checkout this repository
+        uses: actions/checkout@v4
+        with:
+          path: anyfs-jmap
+
+      - name: Checkout AnyFS
+        uses: actions/checkout@v4
+        with:
+          repository: fiddyschmitt/AnyFS
+          ref: ${{ inputs.anyfs_ref || env.ANYFS_REF }}
+          path: AnyFS
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: anyfs-jmap/global.json
+
+      - name: Build
+        working-directory: anyfs-jmap
+        run: dotnet build anyfs-jmap.slnx -c Release
+
+      - name: Test
+        working-directory: anyfs-jmap
+        run: dotnet test anyfs-jmap.slnx -c Release --no-build
+
+      - name: Check the plugin with AnyFS's own checker
+        working-directory: AnyFS
+        run: dotnet run --project src/AnyFS.App -- plugin check ../anyfs-jmap/src/AnyFS.Sources.Jmap/bin/Release/net10.0/AnyFS.Sources.Jmap.dll
+
+      - name: Collect the DLL
+        run: |
+          mkdir -p dist
+          cp anyfs-jmap/src/AnyFS.Sources.Jmap/bin/Release/net10.0/AnyFS.Sources.Jmap.dll dist/
+          cd dist && sha256sum AnyFS.Sources.Jmap.dll | tee AnyFS.Sources.Jmap.dll.sha256
+
+      - name: Upload the DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: AnyFS.Sources.Jmap
+          path: dist/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: AnyFS.Sources.Jmap
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release create "$TAG" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "$TAG" \
+            --notes "AnyFS.Sources.Jmap.dll, built against AnyFS ${ANYFS_REF:-see build.yml}. Drop it into AnyFS's \`plugins\` folder (beside \`settings\`) and restart AnyFS."

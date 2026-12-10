@@ -88,7 +88,7 @@ public sealed class FastmailLiveTests
         catch (Exception ex) when (ex is not AssertFailedException and not AssertInconclusiveException and not OperationCanceledException)
         {
             // what the source throws may name a path, and a path holds a subject: only the kind of failure is told
-            throw new AssertFailedException($"failed with {ex.GetType().Name} (its message is not shown: it may name a message)");
+            throw new AssertFailedException($"failed with {ex.GetType().Name}{(ex is VfsException v ? $" ({v.Error})" : "")} (its message is not shown: it may name a message)");
         }
         finally
         {
